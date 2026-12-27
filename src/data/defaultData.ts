@@ -1,0 +1,109 @@
+import { DesignParams, TitleBlockData } from '../types/beam';
+
+export const DEFAULT_CSV_DATA = `Story,Label,Axis,Location,As Top,As Bottom,VRebar,At/s,Al,Length,Depth,Width
+DXF,A-B,Axis 3,End-I,1364,853,401.57,0,0,7850,600,300
+DXF,A-B,Axis 3,Middle,1446,1104,490.98,0,0,7850,600,300
+DXF,A-B,Axis 3,End-J,2121,1185,O/S,0,0,7850,600,300
+DXF,B-C,Axis 3,End-I,1552,734,300,0,0,7850,600,300
+DXF,B-C,Axis 3,Middle,1211,741,300,0,0,7850,600,300
+DXF,B-C,Axis 3,End-J,791,637,300,0,0,7850,600,300
+DXF,A-B,Axis 4,End-I,1299,860,380.58,0,0,7850,600,300
+DXF,A-B,Axis 4,Middle,1517,1120,528.57,0,0,7850,600,300
+DXF,A-B,Axis 4,End-J,2345,1338,O/S,0,0,7850,600,300
+DXF,B-C,Axis 4,End-I,2751,519,910.47,0,0,7850,600,300
+DXF,B-C,Axis 4,Middle,2185,818,904.16,0,0,7850,600,300
+DXF,B-C,Axis 4,End-J,779,687,300,0,0,7850,600,300
+DXF,4-3,Axis B (4 to 3),End-I,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis B (4 to 3),Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis B (4 to 3),End-J,433,433,300,0,0,5000,500,300
+DXF,1-1',Axis B (1 to 1'),End-I,2460,1109,2508.26,0,0,2250,500,300
+DXF,1-1',Axis B (1 to 1'),Middle,2134,529,2469.54,0,0,2250,500,300
+DXF,1-1',Axis B (1 to 1'),End-J,1065,562,2417.49,0,0,2250,500,300
+DXF,6-5,Axis C,End-I,548,558,300,0,0,5000,500,300
+DXF,6-5,Axis C,Middle,433,506,300,0,0,5000,500,300
+DXF,6-5,Axis C,End-J,631,433,300,0,0,5000,500,300
+DXF,5-4,Axis C,End-I,453,570,300,0,0,5000,500,300
+DXF,5-4,Axis C,Middle,433,508,300,0,0,5000,500,300
+DXF,5-4,Axis C,End-J,765,433,300.3,0,0,5000,500,300
+DXF,4-3,Axis C,End-I,433,516,300,0,0,5000,500,300
+DXF,4-3,Axis C,Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis C,End-J,605,433,300,0,0,5000,500,300
+DXF,3-2,Axis C,End-I,604,605,300,0,0,5000,500,300
+DXF,3-2,Axis C,Middle,433,477,300,0,0,5000,500,300
+DXF,3-2,Axis C,End-J,636,433,300,0,0,5000,500,300
+DXF,2-1,Axis C,End-I,627,543,300,0,0,3700,500,300
+DXF,2-1,Axis C,Middle,433,433,300,0,0,3700,500,300
+DXF,2-1,Axis C,End-J,433,442,300,0,0,3700,500,300
+DXF,1-1',Axis C,End-I,1078,514,505.45,0,0,2250,500,300
+DXF,1-1',Axis C,Middle,954,0,477.58,0,0,2250,500,300
+DXF,1-1',Axis C,End-J,676,433,431.57,0,0,2250,500,300
+DXF,6-5,Axis A,End-I,437,475,300,0,0,5000,500,300
+DXF,6-5,Axis A,Middle,433,463,300,0,0,5000,500,300
+DXF,6-5,Axis A,End-J,585,433,300,0,0,5000,500,300
+DXF,5-4,Axis A,End-I,433,479,300,0,0,5000,500,300
+DXF,5-4,Axis A,Middle,433,469,300,0,0,5000,500,300
+DXF,5-4,Axis A,End-J,658,433,300,0,0,5000,500,300
+DXF,4-3,Axis A,End-I,433,476,300,0,0,5000,500,300
+DXF,4-3,Axis A,Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis A,End-J,561,433,300,0,0,5000,500,300
+DXF,3-2,Axis A,End-I,521,503,300,0,0,5000,500,300
+DXF,3-2,Axis A,Middle,433,483,300,0,0,5000,500,300
+DXF,3-2,Axis A,End-J,652,433,300,0,0,5000,500,300
+DXF,2-1,Axis A,End-I,433,484,300,0,0,3700,500,300
+DXF,2-1,Axis A,Middle,433,433,300,0,0,3700,500,300
+DXF,2-1,Axis A,End-J,511,433,300,0,0,3700,500,300
+DXF,1-1',Axis A,End-I,1184,562,560.79,0,0,2250,500,300
+DXF,1-1',Axis A,Middle,1158,0,540.37,0,0,2250,500,300
+DXF,1-1',Axis A,End-J,618,433,479.12,0,0,2250,500,300
+DXF,A-B,Axis 6,End-I,1969,822,496.26,0,0,7850,600,300
+DXF,A-B,Axis 6,Middle,519,1095,300,0,0,7850,600,300
+DXF,A-B,Axis 6,End-J,1383,947,424.05,0,0,7850,600,300
+DXF,B-C,Axis 6,End-I,1947,1019,566.87,0,0,7850,600,300
+DXF,B-C,Axis 6,Middle,519,1335,300,0,0,7850,600,300
+DXF,B-C,Axis 6,End-J,1289,795,413.42,0,0,7850,600,300
+DXF,4-3,Axis A',End-I,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis A',Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis A',End-J,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis B',End-I,461,433,300,0,0,5000,500,300
+DXF,4-3,Axis B',Middle,433,0,300,0,0,5000,500,300
+DXF,4-3,Axis B',End-J,513,433,300,0,0,5000,500,300
+DXF,A-B,Axis 1,End-I,1091,907,300,0,0,7850,600,300
+DXF,A-B,Axis 1,Middle,519,672,300,0,0,7850,600,300
+DXF,A-B,Axis 1,End-J,840,523,300,0,0,7850,600,300
+DXF,B-C,Axis 1,End-I,2408,1167,711.1,0,0,7850,600,300
+DXF,B-C,Axis 1,Middle,0,1548,300,0,0,7850,600,300
+DXF,B-C,Axis 1,End-J,1791,1262,600.32,0,0,7850,600,300
+DXF,A-B,Axis 1',End-I,433,555,300,0,0,7850,500,300
+DXF,A-B,Axis 1',Middle,0,676,300,0,0,7850,500,300
+DXF,A-B,Axis 1',End-J,760,433,300,0,0,7850,500,300
+DXF,B-C,Axis 1',End-I,643,433,300,0,0,7850,500,300
+DXF,B-C,Axis 1',Middle,433,507,300,0,0,7850,500,300
+DXF,B-C,Axis 1',End-J,433,442,300,0,0,7850,500,300`;
+
+export const DEFAULT_DESIGN_PARAMS: DesignParams = {
+  fck: 25,
+  fyk: 500,
+  cover: 30,
+  colWidth: 400,
+  usePlanColumns: true,
+  linkDia: 10,
+  aggregate: 20,
+  includeSideBars: false,
+  sideBarMode: 'auto-800', // EC2 rule from FINAL_2: side bars for h >= 800 mm only
+  layerAdjustMode: 'upsize-dia', // Step up bar φ before adding extra bars when 2 layers reduce d
+  topContDia: 14,
+  topNegDia: 20,
+  botContDia: 20,
+  botExtraDia: 20,
+  sideBarDia: 'auto',
+};
+
+export const DEFAULT_TITLE_BLOCK: TitleBlockData = {
+  project: 'Reinforced Concrete Frame Building',
+  client: '',
+  drawingTitle: 'AXUM EC2 Beam Reinforcement Details',
+  drawnBy: 'Eng. Mesgina Gebreegziabiher Haftu (MSc)',
+  checkedBy: 'Structural Engineer (MSc) — Mekelle University',
+  drawingNumber: 'S-01',
+  date: new Date().toISOString().slice(0, 10),
+};

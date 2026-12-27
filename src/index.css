@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-bb-950: #06101f;
+  --color-bb-900: #0a192f;
+  --color-bb-800: #0f2544;
+  --color-bb-700: #1c3557;
+  --color-bb-100: #dbe6f3;
+  --color-bb-50: #f2f6fb;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #eaf0f6;
+    color: #0b192c;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Engineering drawing SVG stroke classes */
+.ec2-svg {
+  font-family: var(--font-mono);
+  fill: #0b192c;
+}
+.ec2-svg .o {
+  fill: none;
+  stroke: #0b1f3a;
+  stroke-width: 1.05;
+}
+.ec2-svg .o-col {
+  fill: #edf2f8;
+  stroke: #1c3557;
+  stroke-width: 1.1;
+}
+.ec2-svg .o-dim {
+  fill: none;
+  stroke: #334e6f;
+  stroke-width: 0.75;
+}
+.ec2-svg .o-cut {
+  fill: none;
+  stroke: #4c688a;
+  stroke-width: 0.85;
+  stroke-dasharray: 4 3;
+}
+.ec2-svg .t {
+  fill: none;
+  stroke: #b91c1c;
+  stroke-width: 2;
+}
+.ec2-svg .t-lap {
+  fill: none;
+  stroke: #b91c1c;
+  stroke-width: 4.5;
+  stroke-linecap: butt;
+}
+.ec2-svg .b {
+  fill: none;
+  stroke: #1d4ed8;
+  stroke-width: 2;
+}
+.ec2-svg .b-lap {
+  fill: none;
+  stroke: #1d4ed8;
+  stroke-width: 4.5;
+  stroke-linecap: butt;
+}
+.ec2-svg .s {
+  fill: none;
+  stroke: #b45309;
+  stroke-width: 1.4;
+  stroke-dasharray: 6 3;
+}
+.ec2-svg .l {
+  fill: none;
+  stroke: #15803d;
+  stroke-width: 0.95;
+}
+.ec2-svg .bar-t {
+  fill: #b91c1c;
+}
+.ec2-svg .bar-b {
+  fill: #1d4ed8;
+}
+.ec2-svg .bar-s {
+  fill: #b45309;
+}
+
+/* A2 Landscape drawing sheet */
+.a2-sheet {
+  background: #ffffff;
+  color: #0b192c;
+  width: 594mm;
+  height: 420mm;
+  box-sizing: border-box;
+  padding: 10mm 8mm 10mm 18mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #b5c5d8;
+  box-shadow: 0 4px 16px rgba(10, 25, 47, 0.12);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  transform-origin: top left;
+}
+
+.a2-sheet-body {
+  flex: 1;
+  min-height: 0;
+  border: 1.5px solid #0b1f3a;
+  overflow: hidden;
+  padding: 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+.a2-title-block {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1.5px solid #0b1f3a;
+  border-top: 0;
+}
+
+.a2-title-cell {
+  border-right: 1px solid #0b1f3a;
+  border-top: 1px solid #0b1f3a;
+  padding: 2.5mm 3.5mm;
+  font-size: 11px;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.a2-title-cell:nth-child(4n) {
+  border-right: 0;
+}
+
+.a2-title-cell .k {
+  font-size: 9px;
+  color: #334e6f;
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
+}
+
+.a2-title-cell .v {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0b1f3a;
+  font-family: var(--font-mono);
+}
+
+/* Clean print rules for A2 sheets */
+@media print {
+  @page {
+    size: 594mm 420mm;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet-wrap {
+    transform: none !important;
+    width: 594mm !important;
+    height: 420mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .a2-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+}

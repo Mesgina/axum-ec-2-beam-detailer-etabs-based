@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>EC2 Beam Detailer</title>
+<meta name="claude:search" content="Detailing tool for multi-span reinforced concrete beams to Eurocode 2. Paste ETABS beam design steel areas to get bar numbers, curtailment, anchorage, links, an elevation and cross sections.">
+<style>
+:root{color-scheme:light;--bg:#f6f5f1;--fg:#1d2327;--card:#fff;--line:#c9c6bd;--top:#c0392b;--bot:#1f5fbf;--lk:#3d7d4f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15181b;--fg:#e8e6e1;--card:#1f2327;--line:#444b52;--top:#ff7b6b;--bot:#6ea8ff;--lk:#76c28b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15181b;--fg:#e8e6e1;--card:#1f2327;--line:#444b52;--top:#ff7b6b;--bot:#6ea8ff;--lk:#76c28b}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;overflow-x:auto}
+textarea,input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:5px}
+textarea{width:100%;box-sizing:border-box;height:130px;font-family:monospace}label{display:inline-block;margin:0 10px 8px 0}input[type=number]{width:75px}button{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:4px 7px;text-align:left}
+svg{display:block;fill:var(--fg);font-size:11px}.o{fill:none;stroke:var(--fg)}.t{stroke:var(--top);stroke-width:2;fill:none}.b{stroke:var(--bot);stroke-width:2;fill:none}.l{stroke:var(--lk);fill:none}
+.secs{display:flex;gap:10px;flex-wrap:wrap}
+.sheet{--fg:#111;--card:#fff;--line:#999;--top:#c0392b;--bot:#1f5fbf;--lk:#3d7d4f;background:#fff;color:#111;width:594mm;height:420mm;box-sizing:border-box;padding:10mm 6mm 10mm 20mm;display:flex;flex-direction:column;overflow:hidden;margin:0 0 12px;border:1px solid #999;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sheet>.body{flex:1;min-height:0;border:2px solid #111;overflow:hidden}.sheet .c{border:0;margin:0;padding:6px;overflow:visible}.sheet .secs{display:inline-flex;margin:0 14px 8px 0}.two>.in{display:flex;gap:10px;align-items:flex-start}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid #111;border-top:0}.tb div{border:1px solid #111;padding:4px 8px;font-size:13px}
+@media print{@page{size:594mm 420mm;margin:0}:root{padding:0}body{background:#fff}main{max-width:none;padding:0}main>h2,main>.c,#out>.c{display:none}.sheet{zoom:1!important;margin:0;border:0;break-after:page}}
+</style></head><body><main>
+<h2>EC2 Multi-Span Beam Detailer</h2>
+<div class="c"><b>Upload ETABS DXF plans</b> (select section, total longitudinal and shear plus torsion plans together)<br><input type="file" id="dxf" accept=".dxf" multiple><div id="msg"></div></div>
+<div class="c">1. Or paste the ETABS beam flexure design table with its header row (and the shear table below it, if you have it). Units: mm², mm²/m.<br>
+<input type="file" id="f" accept=".csv,.txt"><textarea id="data">Story,Label,Axis,Location,As Top,As Bottom,VRebar,At/s,Al,Length,Depth,Width
+DXF,A-B,Axis 3,End-I,1364,853,401.57,0,0,7850,600,300
+DXF,A-B,Axis 3,Middle,1446,1104,490.98,0,0,7850,600,300
+DXF,A-B,Axis 3,End-J,2121,1185,O/S,0,0,7850,600,300
+DXF,B-C,Axis 3,End-I,1552,734,300,0,0,7850,600,300
+DXF,B-C,Axis 3,Middle,1211,741,300,0,0,7850,600,300
+DXF,B-C,Axis 3,End-J,791,637,300,0,0,7850,600,300
+DXF,A-B,Axis 4,End-I,1299,860,380.58,0,0,7850,600,300
+DXF,A-B,Axis 4,Middle,1517,1120,528.57,0,0,7850,600,300
+DXF,A-B,Axis 4,End-J,2345,1338,O/S,0,0,7850,600,300
+DXF,B-C,Axis 4,End-I,2751,519,910.47,0,0,7850,600,300
+DXF,B-C,Axis 4,Middle,2185,818,904.16,0,0,7850,600,300
+DXF,B-C,Axis 4,End-J,779,687,300,0,0,7850,600,300
+DXF,4-3,Axis B (4 to 3),End-I,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis B (4 to 3),Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis B (4 to 3),End-J,433,433,300,0,0,5000,500,300
+DXF,1-1',Axis B (1 to 1'),End-I,2460,1109,2508.26,0,0,2250,500,300
+DXF,1-1',Axis B (1 to 1'),Middle,2134,529,2469.54,0,0,2250,500,300
+DXF,1-1',Axis B (1 to 1'),End-J,1065,562,2417.49,0,0,2250,500,300
+DXF,6-5,Axis C,End-I,548,558,300,0,0,5000,500,300
+DXF,6-5,Axis C,Middle,433,506,300,0,0,5000,500,300
+DXF,6-5,Axis C,End-J,631,433,300,0,0,5000,500,300
+DXF,5-4,Axis C,End-I,453,570,300,0,0,5000,500,300
+DXF,5-4,Axis C,Middle,433,508,300,0,0,5000,500,300
+DXF,5-4,Axis C,End-J,765,433,300.3,0,0,5000,500,300
+DXF,4-3,Axis C,End-I,433,516,300,0,0,5000,500,300
+DXF,4-3,Axis C,Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis C,End-J,605,433,300,0,0,5000,500,300
+DXF,3-2,Axis C,End-I,604,605,300,0,0,5000,500,300
+DXF,3-2,Axis C,Middle,433,477,300,0,0,5000,500,300
+DXF,3-2,Axis C,End-J,636,433,300,0,0,5000,500,300
+DXF,2-1,Axis C,End-I,627,543,300,0,0,3700,500,300
+DXF,2-1,Axis C,Middle,433,433,300,0,0,3700,500,300
+DXF,2-1,Axis C,End-J,433,442,300,0,0,3700,500,300
+DXF,1-1',Axis C,End-I,1078,514,505.45,0,0,2250,500,300
+DXF,1-1',Axis C,Middle,954,0,477.58,0,0,2250,500,300
+DXF,1-1',Axis C,End-J,676,433,431.57,0,0,2250,500,300
+DXF,6-5,Axis A,End-I,437,475,300,0,0,5000,500,300
+DXF,6-5,Axis A,Middle,433,463,300,0,0,5000,500,300
+DXF,6-5,Axis A,End-J,585,433,300,0,0,5000,500,300
+DXF,5-4,Axis A,End-I,433,479,300,0,0,5000,500,300
+DXF,5-4,Axis A,Middle,433,469,300,0,0,5000,500,300
+DXF,5-4,Axis A,End-J,658,433,300,0,0,5000,500,300
+DXF,4-3,Axis A,End-I,433,476,300,0,0,5000,500,300
+DXF,4-3,Axis A,Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis A,End-J,561,433,300,0,0,5000,500,300
+DXF,3-2,Axis A,End-I,521,503,300,0,0,5000,500,300
+DXF,3-2,Axis A,Middle,433,483,300,0,0,5000,500,300
+DXF,3-2,Axis A,End-J,652,433,300,0,0,5000,500,300
+DXF,2-1,Axis A,End-I,433,484,300,0,0,3700,500,300
+DXF,2-1,Axis A,Middle,433,433,300,0,0,3700,500,300
+DXF,2-1,Axis A,End-J,511,433,300,0,0,3700,500,300
+DXF,1-1',Axis A,End-I,1184,562,560.79,0,0,2250,500,300
+DXF,1-1',Axis A,Middle,1158,0,540.37,0,0,2250,500,300
+DXF,1-1',Axis A,End-J,618,433,479.12,0,0,2250,500,300
+DXF,A-B,Axis 6,End-I,1969,822,496.26,0,0,7850,600,300
+DXF,A-B,Axis 6,Middle,519,1095,300,0,0,7850,600,300
+DXF,A-B,Axis 6,End-J,1383,947,424.05,0,0,7850,600,300
+DXF,B-C,Axis 6,End-I,1947,1019,566.87,0,0,7850,600,300
+DXF,B-C,Axis 6,Middle,519,1335,300,0,0,7850,600,300
+DXF,B-C,Axis 6,End-J,1289,795,413.42,0,0,7850,600,300
+DXF,4-3,Axis A',End-I,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis A',Middle,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis A',End-J,433,433,300,0,0,5000,500,300
+DXF,4-3,Axis B',End-I,461,433,300,0,0,5000,500,300
+DXF,4-3,Axis B',Middle,433,0,300,0,0,5000,500,300
+DXF,4-3,Axis B',End-J,513,433,300,0,0,5000,500,300
+DXF,A-B,Axis 1,End-I,1091,907,300,0,0,7850,600,300
+DXF,A-B,Axis 1,Middle,519,672,300,0,0,7850,600,300
+DXF,A-B,Axis 1,End-J,840,523,300,0,0,7850,600,300
+DXF,B-C,Axis 1,End-I,2408,1167,711.1,0,0,7850,600,300
+DXF,B-C,Axis 1,Middle,0,1548,300,0,0,7850,600,300
+DXF,B-C,Axis 1,End-J,1791,1262,600.32,0,0,7850,600,300
+DXF,A-B,Axis 1',End-I,433,555,300,0,0,7850,500,300
+DXF,A-B,Axis 1',Middle,0,676,300,0,0,7850,500,300
+DXF,A-B,Axis 1',End-J,760,433,300,0,0,7850,500,300
+DXF,B-C,Axis 1',End-I,643,433,300,0,0,7850,500,300
+DXF,B-C,Axis 1',Middle,433,507,300,0,0,7850,500,300
+DXF,B-C,Axis 1',End-J,433,442,300,0,0,7850,500,300</textarea><button id="load">Read data</button></div>
+<div class="c">2. Story <select id="story"></select><br>One line per span, in order along each axis: axis, beam label, clear span, b, h (mm)<textarea id="spans" style="height:80px"></textarea>
+<label>fck <input type="number" id="fck" value="25"></label><label>fyk <input type="number" id="fyk" value="500"></label><label>cover <input type="number" id="c" value="30"></label><label>column width <input type="number" id="col" value="400"></label><label>aggregate <input type="number" id="ag" value="20"></label><br><b>Bar preferences</b><br><label>Top through <select id="pt"><option value="12">φ12</option><option value="14" selected>φ14</option><option value="16">φ16</option><option value="20">φ20</option><option value="24">φ24</option><option value="25">φ25</option><option value="32">φ32</option></select></label><label>Top negative <select id="pn"><option value="12">φ12</option><option value="14">φ14</option><option value="16">φ16</option><option value="20" selected>φ20</option><option value="24">φ24</option><option value="25">φ25</option><option value="32">φ32</option></select></label><label>Bottom <select id="pb"><option value="12">φ12</option><option value="14">φ14</option><option value="16">φ16</option><option value="20" selected>φ20</option><option value="24">φ24</option><option value="25">φ25</option><option value="32">φ32</option></select></label><label>Stirrups <select id="lk"><option value="8">φ8</option><option value="10" selected>φ10</option><option value="12">φ12</option></select></label><br><button id="go">Detail beam</button></div>
+<div class="c" id="title">Title block<br><label>Project <input id="Project"></label><label>Client <input id="Client"></label><label>Drawing title <input id="Drawing" value="Beam reinforcement details"></label><label>Drawn by <input id="Drawn"></label><label>Checked by <input id="Checked"></label><label>Drawing no. <input id="Number" value="S-01"></label><label>Date <input id="Date"></label></div><div id="out"></div></main>
+<script>
+const GL={"1":[[0,0,33,0],[17,0,17,100],[17,100,0,67]],"4":[[0,0,17,0],[8,0,8,100],[8,100,-33,33],[-33,33,17,33]],"2":[[0,0,8,17],[8,17,33,17],[33,17,42,0],[42,0,42,-17],[42,-17,-8,-67],[-8,-67,-8,-83],[-8,-83,42,-83]],".":[[0,0,8,0],[8,0,8,17],[8,17,0,17],[0,17,0,0]],"8":[[0,0,33,0],[33,0,42,17],[42,17,42,33],[42,33,25,50],[25,50,8,50],[8,50,0,67],[0,67,0,83],[0,83,8,100],[8,100,25,100],[25,100,33,83],[33,83,33,67],[33,67,25,50],[8,50,-8,33],[-8,33,-8,17],[-8,17,0,0]],"5":[[0,0,8,-17],[8,-17,42,-17],[42,-17,50,0],[50,0,50,17],[50,17,42,33],[42,33,8,33],[8,33,8,83],[8,83,42,83]],"-":[[0,0,50,0]],"7":[[0,0,50,100],[50,100,8,100],[8,100,0,83]],"0":[[0,0,33,0],[33,0,42,17],[42,17,42,83],[42,83,33,100],[33,100,0,100],[0,100,-8,83],[-8,83,-8,17],[-8,17,0,0],[0,17,33,83]],"6":[[0,0,-25,-33],[-25,-33,-33,-50],[-33,-50,-42,-67],[-42,-67,-42,-83],[-42,-83,-33,-100],[-33,-100,0,-100],[0,-100,8,-83],[8,-83,8,-67],[8,-67,0,-50],[0,-50,-33,-50]],"9":[[0,0,33,33],[33,33,50,67],[50,67,50,83],[50,83,42,100],[42,100,8,100],[8,100,0,83],[0,83,0,67],[0,67,8,50],[8,50,42,50]],"3":[[0,0,8,-17],[8,-17,42,-17],[42,-17,50,0],[50,0,50,17],[50,17,42,33],[42,33,25,33],[42,33,50,50],[50,50,50,67],[50,67,42,83],[42,83,17,83],[17,83,8,67]],"O":[[0,0,0,67],[0,67,8,83],[8,83,42,83],[42,83,50,67],[50,67,50,0],[50,0,42,-17],[42,-17,8,-17],[8,-17,0,0]],"/":[[0,0,50,100]],"S":[[0,0,8,-17],[8,-17,42,-17],[42,-17,50,0],[50,0,50,17],[50,17,42,33],[42,33,8,33],[8,33,0,50],[0,50,0,67],[0,67,8,83],[8,83,33,83],[33,83,42,67]],"B":[[0,0,0,100],[0,100,33,100],[33,100,42,83],[42,83,42,67],[42,67,33,50],[33,50,42,50],[42,50,50,33],[50,33,50,17],[50,17,42,0],[42,0,0,0],[0,50,33,50]],"M":[[0,0,0,100],[0,100,25,50],[25,50,50,100],[50,100,50,0]],"X":[[0,0,50,100],[0,100,50,0]],"A":[[0,0,0,50],[0,50,25,100],[25,100,50,50],[50,50,50,0],[0,33,50,33]],"C":[[0,0,-8,17],[-8,17,-33,17],[-33,17,-42,0],[-42,0,-42,-67],[-42,-67,-33,-83],[-33,-83,0,-83],[0,-83,8,-67]]};
+function readLines(t){const L=t.split(/\r?\n/).map(s=>s.trim()),S=[];let on=0,c=null;for(let i=0;i+1<L.length;i+=2){const k=L[i],v=L[i+1];if(k=='2'&&v=='ENTITIES')on=1;if(!on)continue;if(k=='0'){if(c&&c.type=='LINE')S.push([+c[10],+c[20],+c[11],+c[21]]);c={type:v}}else if(c)c[k]??=v}return S}
+function readText(S){const T=Object.entries(GL).sort((a,b)=>b[1].length-a[1].length),out=[];let cur=null;
+const uv=(r,x,y)=>r?[y,-x]:[x,y];
+for(let i=0;i<S.length;){let hit=null;for(const[ch,t]of T){const n=t.length;if(i+n>S.length)continue;const a=S[i],t0=t[0],tl=Math.hypot(t0[2],t0[3]),al=Math.hypot(a[2]-a[0],a[3]-a[1]);
+for(const r of[0,1]){const H=n>1?al/tl*100:(cur&&cur.r==r?cur.H:0);if(!H||H>1)continue;const s=H/100,[ou,ov]=uv(r,a[0],a[1]);
+if(t.every((q,j)=>{const g=S[i+j],p=uv(r,g[0],g[1]),e=uv(r,g[2],g[3]);return Math.hypot(p[0]-ou-q[0]*s,p[1]-ov-q[1]*s)<(n>1?.07:.15)*H&&Math.hypot(e[0]-ou-q[2]*s,e[1]-ov-q[3]*s)<(n>1?.07:.15)*H})){
+const P=S.slice(i,i+n).flatMap(g=>[uv(r,g[0],g[1]),uv(r,g[2],g[3])]),U=P.map(p=>p[0]),V=P.map(p=>p[1]);const gl={ch,n,r,H,u0:Math.min(...U),u1:Math.max(...U),v:(Math.min(...V)+Math.max(...V))/2};
+if(n==1&&!(gl.u0-cur.u1<2*H&&gl.u0>cur.u1-.3*H&&Math.abs(gl.v-cur.v)<.7*H))continue;hit=gl;break}}if(hit)break}
+if(!hit){i++;continue}i+=hit.n;
+if(cur&&cur.r==hit.r&&Math.abs(cur.H-hit.H)<.15*cur.H&&Math.abs(cur.v-hit.v)<.7*cur.H&&hit.u0>cur.u1-.4*cur.H&&hit.u0-cur.u1<2.2*cur.H){cur.t+=hit.ch;cur.u1=hit.u1}
+else{cur={t:hit.ch,r:hit.r,H:hit.H,u0:hit.u0,u1:hit.u1,v:hit.v};out.push(cur)}}
+return out}
+function fromDXF(files,col){const S=files.map(readLines),all=S.flat(),txt=S.flatMap(readText);
+// axis-parallel long lines; r=0 horizontal, r=1 vertical; a..b along, v across (same u,v as text)
+const ln=[];for(const[x1,y1,x2,y2]of all){if(Math.abs(y1-y2)<.01&&Math.abs(x2-x1)>1.2)ln.push({r:0,v:y1,a:Math.min(x1,x2),b:Math.max(x1,x2)});else if(Math.abs(x1-x2)<.01&&Math.abs(y2-y1)>1.2)ln.push({r:1,v:-x1,a:Math.min(y1,y2),b:Math.max(y1,y2)})}
+const grid=r=>{const m=Math.max(...ln.filter(l=>l.r==r).map(l=>l.b-l.a));const g=[...new Set(ln.filter(l=>l.r==r&&l.b-l.a>.8*m).map(l=>Math.round((r?-l.v:l.v)*100)/100))].sort((a,b)=>a-b);
+const names=g.map((p,i)=>{const t=txt.find(t=>!t.r&&(r?/^[A-Z]$/:/^\d+$/).test(t.t)&&Math.abs((r?(t.u0+t.u1)/2:t.v)-p)<.5);return t?t.t:r?String.fromCharCode(65+i):'G'+(i+1)});names.forEach((n,i)=>{while(names.indexOf(names[i])<i)names[i]+="'"});return{g,names}};
+const G=[grid(0),grid(1)]; // G[0]: y grids, G[1]: x grids
+for(let n=ln.length;n--;){const l=ln[n],g=G[l.r?1:0].g,p=l.r?-l.v:l.v;if(p<g[0]-.05||p>g.at(-1)+.05)ln.splice(n,1)}
+const lab=[];for(const t of txt){const m=t.t.match(/^BM(\d+)X(\d+)/);if(!m)continue;const c=(t.u0+t.u1)/2;let best;for(const l of ln){if(l.r!=t.r||c<l.a||c>l.b)continue;const d=Math.abs(t.v-l.v);if(d<.8&&(!best||d<best.d))best={d,l}}if(best)lab.push({r:t.r,v:best.l.v,c,h:+m[1],b:+m[2]})}
+const el={};
+for(const t of txt){const tok=[...t.t.matchAll(/\d+\.\d\d|O\/S|\d+/g)];if(!tok.length||/[BMX]/.test(t.t))continue;const shear=/\.\d\d|O\/S/.test(t.t);
+for(const q of tok){if(shear&&q[0]!='O/S'&&+q[0]<100)continue;const u=t.u0+(q.index+q[0].length/2)/t.t.length*(t.u1-t.u0);
+let best;for(const l of lab){if(l.r!=t.r)continue;const d=Math.abs(t.v-l.v);if(d<.9&&(!best||d<best.d))best={d,v:l.v}}if(!best)continue;
+const along=G[t.r?0:1],i=along.g.findIndex((p,j)=>u>p&&u<along.g[j+1]);if(i<0)continue;const pos=t.r?-best.v:best.v,k=t.r+'|'+pos.toFixed(1)+'|'+i,side=shear?'V':t.v>best.v?'T':'B';
+const e=el[k]??={r:t.r,pos,i,v:best.v,T:[],B:[],V:[]};if(q[0]=='O/S')e.os=1;e[side].push({u,H:t.H,x:q[0]})}}
+let odd=[];
+const merge=(a,id)=>{const H=[];const odd1=q=>q.x=='0'||q.x=='O/S';for(const q of a.filter(q=>!odd1(q)).sort((x,y)=>x.H-y.H)){const g=H.at(-1);if(g&&q.H<g[0].H*1.15)g.push(q);else H.push([q])}
+for(const q of a.filter(odd1)){const g=H.find(g=>g.length%3);if(g)g.push(q);else if(H[0])H[0].push(q);else H.push([q])}
+if(a.length<=3&&H.length)H.splice(0,H.length,a);
+const tr=[];for(const g of H){g.sort((x,y)=>x.u-y.u);if(g.length%3)odd.push(id);for(let i=0;i+2<g.length;i+=3)tr.push({a:g[i].u,b:g[i+2].u,x:g.slice(i,i+3).map(q=>q.x)})}
+tr.sort((x,y)=>x.a+x.b-y.a-y.b);const out=[];for(const t of tr){const p=out.at(-1);if(p&&t.a<p.b&&t.b>p.a){p.x=p.x.map((v,j)=>v=='O/S'||t.x[j]=='O/S'?'O/S':String(Math.max(v,t.x[j])));odd.push(id+' (two overlapping sets, larger values used)')}else out.push(t)}
+const f=out.flatMap(t=>t.x);if(!f.length)return null;const os=f.includes('O/S'),n=f.map(v=>+v||0);return{os,x:[n[0],Math.max(...n.slice(1,-1)),n.at(-1)]}};
+const lines={};for(const e of Object.values(el))(lines[e.r+'|'+e.pos.toFixed(1)]??=[]).push(e);
+const rows=['Story,Label,Axis,Location,As Top,As Bottom,VRebar,At/s,Al,Length,Depth,Width'];
+for(const E of Object.values(lines)){E.sort((a,b)=>a.i-b.i);const{r,pos}=E[0],along=G[r?0:1],across=G[r?1:0];
+const k=across.g.findIndex(p=>Math.abs(p-pos)<.1),name=k>=0?across.names[k]:(across.names[across.g.filter(p=>p<pos).length-1]||'?')+"'";
+const chains=[];for(const e of E){const c=chains.at(-1);if(c&&c.at(-1).i==e.i-1)c.push(e);else chains.push([e])}
+for(const c of chains){const axis='Axis '+name+(chains.length>1?` (${along.names[c[0].i]} to ${along.names[c.at(-1).i+1]})`:'');
+for(const e of c){const id=axis+' '+along.names[e.i]+'-'+along.names[e.i+1],T=merge(e.T,id),B=merge(e.B,id),V=merge(e.V,id);if(!T||!B||!V){odd.push(id+' (incomplete, not read)');continue}
+const s=lab.find(l=>l.r==r&&l.v==e.v&&l.c>along.g[e.i]&&l.c<along.g[e.i+1])||{};
+['End-I','Middle','End-J'].forEach((p,j)=>rows.push(['DXF',along.names[e.i]+'-'+along.names[e.i+1],axis,p,T.x[j],B.x[j],(V.os||e.os)&&j==2?'O/S':V.x[j],0,0,Math.round((along.g[e.i+1]-along.g[e.i])*1000),s.h||500,s.b||300].join(',')))}}}
+fromDXF.notes=[...new Set(odd)];return rows.join('\n')}
+const $=i=>document.getElementById(i),A=p=>Math.PI*p*p/4,D=[12,14,16,20,24,25,32],up=(v,s=50)=>Math.ceil(v/s)*s;
+let R={},AX,NO,OS;
+function parse(){R={};let m=null;
+for(const line of $('data').value.split(/\r?\n/)){const x=line.split(line.includes('\t')?'\t':',').map(s=>s.replace(/"/g,'').trim());const h=x.map(s=>s.toLowerCase().replace(/[^a-z]/g,''));
+const find=re=>h.findIndex(s=>re.test(s));
+if(find(/^(label|beam)$/)>=0&&find(/location|station/)>=0){m={s:find(/^story/),l:find(/^(label|beam)$/),p:find(/location|station/),t:find(/astop|topas/),b:find(/asbot|botas|asbottom/),v:find(/vrebar|aswsv|aswsl|avs/),a:find(/^(axis|grid)$/),len:find(/^(length|span)/),d:find(/^depth/),w:find(/^width/),at:find(/^ats/),al:find(/^al$/)};continue}
+if(!m||!x[m.l])continue;if(![m.t,m.b,m.v].some(i=>i>=0&&x[i]!==''&&!isNaN(x[i])))continue;
+const k=x[m.s]||'-';((R[k]??={})[(m.a>=0&&x[m.a]?x[m.a]+'/':'')+x[m.l]]??=[]).push({p:x[m.p],t:+x[m.t]||0,b:+x[m.b]||0,v:+x[m.v]||0,len:+x[m.len]||0,h:+x[m.d]||0,w:+x[m.w]||0,os:/o\/s/i.test(x[m.v]||''),at:+x[m.at]||0,al:+x[m.al]||0,hasV:m.v>=0})}
+$('story').replaceChildren(...Object.keys(R).map(k=>new Option(k,k)));fill()}
+function fill(){const st=$('story').value;$('spans').value=Object.entries(R[st]||{}).map(([key,rows])=>{const i=key.indexOf('/'),L=rows[0].len;return [i<0?st:key.slice(0,i),key.slice(i+1),L?L-$('col').value:4600,rows[0].w||300,rows[0].h||500].join(', ')}).join('\n')}
+function zones(rows){const n=rows.map(r=>parseFloat(r.p)),lo=Math.min(...n),hi=Math.max(...n);const z=[0,1,2].map(()=>({t:0,b:0,v:0,at:0,al:0,n:0}));
+rows.forEach((r,i)=>{const s=r.p.toLowerCase();let j;if(/mid/.test(s))j=1;else if(/(^|[-_ ])i$/.test(s))j=0;else if(/(^|[-_ ])j$/.test(s))j=2;else{const q=(n[i]-lo)/(hi-lo||1);j=q<.25?0:q>.75?2:1}
+z[j].n++;if(r.os)z[j].os=1;for(const k of['t','b','v','at','al'])z[j][k]=Math.max(z[j][k],r[k])});z.forEach(q=>{q.t0=q.t;q.b0=q.b});return z}
+function inputTable(S){const C=S.flatMap(s=>s.z.map((q,j)=>({q,n:s.id+' '+['I','M','J'][j]}))),row=(t,k)=>`<tr><th>${t}</th>${C.map(c=>`<td>${Math.round(c.q[k]*100)/100}</td>`).join('')}</tr>`;
+return `<div style="font-size:11px;margin:4px 0 8px"><b>Input (ETABS values)</b> ${S.map(s=>`${s.id}: ${s.b}\u00d7${s.h}, clear ${s.L}`).join('; ')}. fck ${$('fck').value}, fyk ${$('fyk').value}, cover ${$('c').value}, column width ${$('col').value}.<table><tr><th>Span, zone</th>${C.map(c=>`<th>${c.n}</th>`).join('')}</tr>${row('As top mm\u00b2','t0')}${row('As bottom mm\u00b2','b0')}${row('Shear+torsion mm\u00b2/m','v')}${C.some(c=>c.q.at)?row('At/s mm\u00b2/m','at'):''}${C.some(c=>c.q.al)?row('Al mm\u00b2','al'):''}</table></div>`}
+function run(){const g={},st=R[$('story').value]||{};$('spans').value.trim().split('\n').filter(s=>s.trim()).forEach(s=>(g[s.split(',')[0].trim()]??=[]).push(s));const all=[],fail=[];let no=0;
+Object.entries(g).forEach(([a,l])=>{const runs=[[]];l.forEach(line=>{const id=line.split(',')[1].trim(),rows=st[a+'/'+id]||st[id];if(rows?.some(r=>r.os)){fail.push(a+', span '+id+' (input: '+rows.map(r=>`${r.p}: top ${r.t}, bottom ${r.b}, shear ${r.os?'O/S':r.v}`).join('; ')+')');runs.push([])}else runs.at(-1).push(line)});
+runs.filter(r=>r.length).forEach(r=>{AX=a;NO=++no;OS=0;one(a,r);all.push(...$('out').children)})});
+if(fail.length){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div style="padding:20px;border:4px solid #c00;color:#c00;font-size:28px"><b>FAILURE WARNING: ${fail.length} beam(s) over-stressed (O/S) in ETABS. NOT detailed.</b><br>${fail.join('<br>')}<br>Increase the section or revise the framing, re-run ETABS and upload again.</div>`;all.unshift(d)}
+$('out').replaceChildren(...all);fit()}
+function one(axis,lines){const fck=+$('fck').value,fyk=+$('fyk').value,c=+$('c').value,col=+$('col').value,lk=+$('lk').value,ag=+$('ag').value,W=[];
+const fctm=.3*fck**(2/3),fctd=.7*fctm/1.5,fyd=fyk/1.15;
+const lbd=(p,top,h)=>up(Math.max(p/4*fyd/(2.25*(top&&h>250?.7:1)*fctd),10*p,100));
+const lap=(p,top,h)=>up(Math.max(1.5*lbd(p,top,h),15*p,200));
+const perLayer=(p,b)=>{const s=Math.max(p,ag+5,20);return Math.floor((b-2*c-2*lk+s)/(p+s))};
+const S=lines.map(s=>{const[ax,id,L,b,h]=s.split(',').map(v=>v.trim());const rows=R[$('story').value]?.[axis+'/'+id]||R[$('story').value]?.[id];if(!rows||!(+L>0&&+b>0&&+h>0)){W.push('Check span line: '+s);return null}
+const z=zones(rows);if(z.some(q=>!q.n))W.push(id+': a zone (I, middle or J) has no station');const deep=+h>=800;z.forEach(q=>{q.t+=q.al/(deep?3:2);q.b+=q.al/(deep?3:2)});return{al:deep?Math.max(1,...z.map(q=>q.al)):0,id,L:+L,b:+b,h:+h,z,hasV:rows.some(r=>r.hasV)}});
+if(!S.length||S.includes(null)){$('out').innerHTML='<div class="c">'+(W.join('<br>')||'Read data first.')+'</div>';return}
+const asmin=s=>Math.max(.26*fctm/fyk,.0013)*s.b*(s.h-c-lk-10);
+// bars needed in addition to n0 bars of dia p0
+const extra=(req,b,n0,p0,who,p)=>{const n=Math.max(0,Math.ceil((req-n0*A(p0))/A(p)));if(n0+n>2*perLayer(Math.max(p,p0),b))W.push(who+': bars do not fit in two layers; choose a larger diameter or increase the section');return{n,p}};
+const pn=+$('pn').value,pb=+$('pb').value;
+// top through bars: from the midspan top area of the line; 2φ14 is the mandatory minimum
+const rt=Math.max(...S.map(s=>Math.max(s.z[1].t,asmin(s)))),small=rt<=308,pt=small?14:+$('pt').value,ntl=small?2:Math.max(2,Math.ceil(rt/A(pt)));
+S.forEach(s=>{s.nt=ntl;s.nb=Math.max(2,Math.ceil(Math.max(asmin(s),.25*s.z[1].b,s.z[0].b,s.z[2].b)/A(pb)));
+s.eb=extra(Math.max(s.z[1].b,asmin(s)),s.b,s.nb,pb,s.id+' bottom',pb);
+s.z.forEach(q=>{if(Math.max(q.t,q.b)>.04*s.b*s.h)W.push(s.id+': As exceeds 0.04Ac')})});
+// one set of top extras per support
+const sup=[];for(let i=0;i<=S.length;i++){const a=S[i-1],n=S[i],nb=[a,n].filter(Boolean);const req=Math.max(a?a.z[2].t:0,n?n.z[0].t:0,...nb.map(asmin));const b=Math.min(...nb.map(s=>s.b)),n0=Math.max(...nb.map(s=>s.nt));
+const e=extra(req,b,n0,pt,'Support '+(i+1),pn);e.req=req;e.prov=n0*A(pt)+e.n*A(pn);e.len=side=>{const d=side.h-c-lk-e.p/2;return up(Math.max(.3*Math.max(...nb.map(s=>s.L)),1.125*d+lbd(e.p,1,side.h)))};sup.push(e)}
+S.forEach((s,i)=>{const d=s.h-c-lk-pb/2;s.d=d;if(s.z.some(q=>q.os)){OS=1;W.push(s.id+': ETABS reports O/S (over-stressed) in shear/torsion. Increase the section and re-run; links shown are NOT valid')}s.links=[0,1,2].map(j=>{const at=s.z[j].at,req=0,rm=.08*Math.sqrt(fck)/fyk*s.b*1000;let legs=s.b-2*c>Math.min(.75*d,600)?4:2,sp;
+const calc=()=>Math.min(A(lk)/Math.max(s.z[j].v/legs+at,rm/legs)*1000,.75*d,at?Math.min((s.b+s.h)/4,s.b):300);sp=calc();if(sp<75){legs=4;sp=calc()}if(sp<75)W.push(s.id+': link spacing below 75 mm, increase link φ');return{legs,s:Math.max(25,Math.floor(sp/25)*25)}});if(!s.hasV)W.push(s.id+': no shear data, minimum links only')});
+draw(S,sup,{pt,pb,col,c,lk,lbd,lap,W})}
+function draw(S,sup,o){const{pt,pb,col,c,lk,lbd,lap,W}=o,tot=S.reduce((a,s)=>a+s.L,col*(S.length+1)),k=1000/tot,H=Math.max(...S.map(s=>s.h)),hh=H*k,y0=70,yb=y0+hh;
+const ln=(x1,y1,x2,y2,cl)=>`<line class="${cl}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`,tx=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`,path=(d,cl)=>`<path class="${cl}" d="${d}"/>`;
+let g='',x=col,xs=[];
+S.forEach(s=>{xs.push(x);x+=s.L+col});
+for(let i=0;i<=S.length;i++){const X=(i<S.length?xs[i]-col:tot-col)*k+30;g+=`<rect class="o" x="${X}" y="${y0-35}" width="${col*k}" height="${hh+70}"/>`+tx(X+col*k/2,yb+36,S.every(s=>/-/.test(s.id))?'Grid '+(i?S[i-1].id.split('-')[1]:S[0].id.split('-')[0]):'C'+(i+1))}
+const rows=[],M=v=>(v/1000).toFixed(2);const add=(mark,n,p,L,note,a=0,b=0)=>rows.push({mark,n,p,L,note,a,b});
+const hk=Math.max(10*lk,75),link=(s,j)=>{const A0=s.b-2*c,B=s.h-2*c,l=s.links[j],Ai=l.legs==4?up(A0/3,10):0,len=w=>2*(w+B)+2*hk;const num=Math.ceil((j==1?.5:.25)*s.L/l.s)+(j?0:1);return{A0,B,Ai,num,legs:l.legs,s:l.s,L:len(A0),Li:Ai?len(Ai):0}};
+const linkSvg=q=>{const sc=96/25.4/25,w=q.A0*sc,h=q.B*sc;return `<svg width="${Math.max(w+90,190)}" height="${h+66}"><rect class="l" x="40" y="16" width="${w}" height="${h}" rx="5"/><path class="l" d="M48 16l16 16M40 24l16 16"/>`+tx(40+w/2,11,q.A0)+tx(45+w,20+h/2,q.B,'start')+tx(4,h+32,`φ${lk}@${q.s}, hooks 2×${hk}`,'start')+tx(4,h+46,`Cut length ${q.L} mm`,'start')+(q.Ai?tx(4,h+60,`+ inner link ${q.Ai}×${q.B}, L=${q.Li}`,'start'):'')+'</svg>'};
+const shape=r=>{const t=/^Top/.test(r.mark),y=t?14:44,y2=t?44:14,x0=45,x3=285;return `<svg width="340" height="60"><path class="${t?'t':'b'}" d="M${x0} ${r.a?y2:y}V${y}H${x3}V${r.b?y2:y}"/>`+tx(165,y+(t?-3:13),r.L-r.a-r.b|0)+(r.a?tx(x0-4,32,r.a,'end'):'')+(r.b?tx(x3+4,32,r.b,'start'):'')+'</svg>'};
+S.forEach((s,i)=>{const a=xs[i]*k+30,w=s.L*k,b=a+w;g+=ln(a,y0,b,y0,'o')+ln(a,yb,b,yb,'o')+tx(a+w/2,yb+36,`${s.id}: ${s.b}×${s.h}, Ln=${s.L}`);
+for(let j=0;j<3;j++){const z0=a+[0,.25,.75][j]*w,zw=[.25,.5,.25][j]*w,l=s.links[j],step=Math.max(l.s*k,4);for(let X=z0+3;X<z0+zw;X+=step)g+=ln(X,y0+2,X,yb-2,'l');g+=tx(z0+zw/2,yb+12,`${l.legs}L φ${lk}@${l.s}`)}
+[['I',.06],['M',.5],['J',.94]].forEach(([n,f])=>g+=ln(a+f*w,y0-4,a+f*w,yb+14,'o')+tx(a+f*w,yb+24,n+'-'+(i+1)));
+if(s.eb.n){const s1=a+(i?.1:.08)*w,s2=b-(i<S.length-1?.1:.08)*w;g+=path(`M${s1} ${yb-6}H${s2}`,'b')+tx(a+w/2,yb+60,`${s.eb.n}φ${s.eb.p}, L=${M((s2-s1)/k)} m`);add('Bottom extra '+s.id,s.eb.n,s.eb.p,s2/k-s1/k,`stop ${Math.round((s1-a)/k)} and ${Math.round((b-s2)/k)} mm from faces`)}
+g+=tx(a+w/2,y0-8,`${s.nt}φ${pt} top`)+tx(a+w/2,yb+48,`${s.nb}φ${pb} bottom`)});
+const x1=30+c*k,x2=30+(tot-c)*k;g+=path(`M${x1} ${yb-4}V${y0+3}H${x2}V${yb-4}`,'t')+path(`M${x1} ${y0+4}V${yb-3}H${x2}V${y0+4}`,'b');
+const leg=(p,top,h)=>up(Math.max(lbd(p,top,h)-(col-c),12*p),10);
+[[pt,Math.max(...S.map(s=>s.nt)),1,'Top through'],[pb,Math.min(...S.map(s=>s.nb)),0,'Bottom continuous']].forEach(([p,n,t,m])=>{const l=leg(p,t,H),Lp=lap(p,t,H),end=tot-c,where=t?'midspan':'column';
+const cand=t?S.map((s,i)=>xs[i]+s.L/2):xs.slice(1).map(v=>v-col/2);
+let from=c,no=1,at='';
+while(true){const first=no==1?l:0,rest=end-from+first+l;
+if(rest<=12000){add(m+' '+no,n,p,rest,(at?'from lap at '+at:'full length'),first,l);g+=tx((from+end)/2*k+30,t?y0-44-(no%2)*13:yb+96+(no%2)*12,`${n}φ${p} ${t?'top':'bottom'} bar ${no}: L=${M(rest)} m`);break}
+let q=cand.filter(v=>v-Lp/2>from&&v+Lp/2-from+first<=12000).pop(),name;
+if(q!==undefined)name=where+' '+(t?cand.indexOf(q)+1:'C'+(cand.indexOf(q)+2));
+else{q=from+12000-first-Lp/2;name=Math.round(q)+' from left end';W.push(m+': no '+where+' within 12 m, lap placed at '+name+'; check it')}
+add(m+' '+no,n,p,q+Lp/2-from+first,`lap ${Lp} at ${name}`,first);g+=tx((from+q)/2*k+30,t?y0-44-(no%2)*13:yb+96+(no%2)*12,`${n}φ${p} ${t?'top':'bottom'} bar ${no}: L=${M(q+Lp/2-from+first)} m`);
+const y=t?y0+3:yb-3;g+=`<line x1="${(q-Lp/2)*k+30}" y1="${y}" x2="${(q+Lp/2)*k+30}" y2="${y}" style="stroke:var(--${t?'top':'bot'});stroke-width:5"/>`+tx(q*k+30,t?y0-20:yb+84,(t?'Top':'Bottom')+' lap '+Lp);
+from=q-Lp/2;at=name;no++}});
+S.forEach(s=>{const n=Math.min(...S.map(q=>q.nb));if(s.nb>n)add('Bottom added '+s.id,s.nb-n,pb,s.L+2*Math.max(10*pb,col/2),'into supports')});
+const al=Math.max(...S.map(s=>s.al)),sd=al/3>226?16:12,sn=Math.max(Math.ceil(al/3/(2*A(sd))),Math.ceil((H-100)/300)-1);
+if(al){const Lp=lap(sd,0,H),full=tot-2*c,m=Math.max(1,Math.ceil((full-Lp)/(12000-Lp)));add('Side bars',2*sn*m,sd,(full+(m-1)*Lp)/m,`${sn} each face, lap ${Lp}, stagger`);S.forEach((s,i)=>s.al&&(g+=tx((xs[i]+s.L/2)*k+30,yb+72,`side bars ${2*sn}φ${sd}`)))}
+sup.forEach((e,i)=>{if(!e.n)return;const L=i?e.len(S[i-1]):0,Rr=i<S.length?e.len(S[i]):0,face=i?xs[i-1]+S[i-1].L:col,right=i<S.length?xs[i]:tot-col;const s=S[i]||S[i-1],end=!i||i==S.length,l=end?leg(e.p,1,s.h):0;
+const p1=i?(face-L)*k+30:x1+5,p2=i<S.length?(right+Rr)*k+30:x2-5;g+=path(`M${p1} ${!i?yb-5:y0+6}${!i?'V'+(y0+6):''}H${p2}${i==S.length?'V'+(yb-5):''}`,'t')+tx((p1+p2)/2,y0-31,`${e.n}φ${e.p}, L=${M(end?(L||Rr)+col-c+l:L+col+Rr)} m${end?' (bend '+l+')':''}`);
+add('Top negative C'+(i+1),e.n,e.p,(end?(L||Rr)+col-c+l:L+col+Rr),(end?`${L||Rr} from face`:`${L} left, ${Rr} right of faces`)+`; total top required ${Math.round(e.req)}, through + negative ${Math.round(e.prov)} mm²`,end&&!i?l:0,end&&i?l:0)});
+const sec=(s,i,j)=>{const sc=96/25.4/25,w=s.b*sc,h=s.h*sc,e=j==1?null:sup[i+(j?1:0)],m=(c+lk)*sc;
+const layer=(n0,p0,n1,p1,top)=>{const all=[...Array(n0).fill(p0),...Array(n1).fill(p1)];const s2=Math.max(p0,p1,+$('ag').value+5,20),max=Math.floor((s.b-2*c-2*lk+s2)/(Math.max(p0,p1)+s2));let out='';
+[all.slice(0,max),all.slice(max)].forEach((r,q)=>{if(q&&r.length){r=r.slice()}const order=q?r:r;order.forEach((p,t)=>{const r0=Math.max(p*sc/2,1.8),cx=10+m+r0+(order.length>1?t*(w-2*m-2*r0)/(order.length-1):(w-2*m)/2-r0),off=m+r0+q*(Math.max(p0,p1)+25)*sc;out+=`<circle cx="${cx}" cy="${top?10+off:10+h-off}" r="${r0}" style="fill:var(--${top?'top':'bot'})"/>`})});return out};
+const tn=e?e.n:0,bn=j==1?s.eb.n:0,l=s.links[j];
+return`<div><svg width="${Math.max(w+20,150)}" height="${h+62}"><rect class="o" x="10" y="10" width="${w}" height="${h}"/>${tx(10+w/2,8,s.b)}${tx(13+w,10+h*.35,s.h,'start')}<rect class="l" x="${10+c*sc}" y="${10+c*sc}" width="${w-2*c*sc}" height="${h-2*c*sc}" rx="4"/>${s.al?Array.from({length:sn},(_,q)=>[10+m+sd*sc/2,10+w-m-sd*sc/2].map(x=>`<circle cx="${x}" cy="${10+h*(q+1)/(sn+1)}" r="1.8"/>`).join('')).join('')+tx(w/2+10,14+h/2,2*sn+'φ'+sd):''}${layer(s.nt,pt,tn,e?e.p:pt,1)}${layer(s.nb,pb,bn,s.eb.p,0)}${tx(10,h+24,`${s.id} ${['I','Middle','J'][j]}`,'start')}${tx(10,h+37,`T: ${s.nt}φ${pt}${tn?' + '+tn+'φ'+e.p:''}`,'start')}${tx(10,h+48,`B: ${s.nb}φ${pb}${bn?' + '+bn+'φ'+s.eb.p:''}`,'start')}${tx(10,h+59,`${l.legs}L φ${lk}@${l.s}`,'start')}</svg>${linkSvg(link(s,j))}</div>`};
+const X=v=>v*k+30,dim=(a,b,y,t)=>ln(a,y,b,y,'o')+ln(a-3,y+3,a+3,y-3,'o')+ln(b-3,y+3,b+3,y-3,'o')+`<text x="${(a+b)/2}" y="${y-3}" text-anchor="middle" style="font-size:9px">${Math.round(t)}</text>`;
+S.forEach((s,i)=>{const a=xs[i];[[0,.25],[.25,.75],[.75,1]].forEach(([p,q])=>g+=dim(X(a+p*s.L),X(a+q*s.L),yb+126,(q-p)*s.L));g+=dim(X(a),X(a+s.L),yb+142,s.L)+dim(X(a-col/2),X(a+s.L+col/2),yb+158,s.L+col)});
+for(let i=0;i<=S.length;i++){const a=i?xs[i-1]+S[i-1].L:0;g+=dim(X(a),X(a+col),yb+142,col);const e=sup[i];if(!e.n)continue;const face=i?a:col,right=i<S.length?xs[i]:tot-col;if(i){const L=e.len(S[i-1]);g+=dim(X(face-L),X(face),y0-72,L)}if(i<S.length){const L=e.len(S[i]);g+=dim(X(right),X(right+L),y0-72,L)}}
+g+=dim(X(0),X(tot),yb+174,tot);
+if(1060/k/50>562)W.push('Beam too long for A2 at 1:50; split the elevation');
+$('out').innerHTML=(W.length?`<div class="c"><b>Check:</b><br>${[...new Set(W)].join('<br>')}</div>`:'')+`<div class="c"><b>Elevation 1:50</b>${inputTable(S)}<svg viewBox="0 -25 1060 ${yb+210}" width="${1060/k/50}mm" style="font-size:7px">${g}</svg></div><div class="c"><b>Sections and stirrups 1:25</b><br>${S.map((s,i)=>`<div class="secs">${[0,1,2].map(j=>sec(s,i,j)).join('')}</div>`).join('')}</div><div class="c"><b>Bar schedule</b><table><tr><th>Mark</th><th>Bars and length each</th><th>Shape (mm)</th><th>kg</th><th>Position</th></tr>${rows.map(r=>`<tr><td>${r.mark}</td><td>${r.n}φ${r.p}, L=${M(r.L)} m</td><td>${shape(r)}</td><td>${(r.n*r.L/1000*A(r.p)*.00785).toFixed(1)}</td><td>${r.note}</td></tr>`).join('')}</table></div><div class="c"><b>Stirrup schedule</b><table><tr><th>Span, zone</th><th>Bar and spacing</th><th>Number</th><th>Cut length (mm)</th><th>kg</th></tr>${S.map(s=>[0,1,2].map(j=>{const q=link(s,j);return `<tr><td>${s.id} ${['I','Middle','J'][j]}</td><td>φ${lk}@${q.s}, ${q.legs} legs</td><td>${q.num}${q.Ai?' sets':''}</td><td>${q.L}${q.Li?' + '+q.Li:''}</td><td>${(q.num*(q.L+q.Li)/1000*A(lk)*.00785).toFixed(1)}</td></tr>`}).join('')).join('')}</table>Lengths are outside dimensions plus hooks, with no bend deduction.</div>
+<div class="c">Basis: anchorage and lap to EC2 8.4 and 8.7 with σsd = fyd, α6 = 1.5, αct = 1.0. Curtailment is a simplified rule, not a moment envelope shift: top extras max(0.3Ln, 1.125d + lbd); bottom extras stop 0.1Ln (interior) or 0.08Ln (end) from the face. Suited to mainly uniform load and similar spans. Torsion: links sized for Av/s + 2At/s; side bars only for h of 800 mm or more; below that any separate Al is split between top and bottom. Not covered: seismic (EC8) rules. Verify before issuing drawings. Dimensions in mm.</div>`;layout()}
+function layout(){const o=$('out'),C=[...o.children],f=n=>C.find(e=>e.querySelector('b')?.textContent.startsWith(n));
+[[f('Elevation'),f('Sections'),C[C.length-1]],[f('Bar'),f('Stirrup')]].forEach((els,i)=>{const mk=c=>{const d=document.createElement('div');d.className=c;return d},sh=mk('sheet'),body=mk('body'+(i==1?' two':'')),inner=mk('in'),tb=mk('tb');inner.append(...els);body.append(inner);
+[['Project'],['Client'],['Drawing'],['Number'],['Drawn'],['Checked'],['Date'],['Scale']].forEach(([n])=>{const d=mk('');d.textContent=(n=='Number'?'Drawing no.':n)+': '+(n=='Scale'?(i?'NTS':'Elevation 1:50, sections 1:25')+', sheet '+(i+1)+' of 2':$(n).value+(n=='Drawing'?' - '+AX+(OS?' - NOT FOR CONSTRUCTION (O/S)':''):n=='Number'?'-'+NO:''));tb.append(d)});sh.append(body,tb);o.append(sh)});fit()}
+function fit(){const o=$('out');o.querySelectorAll('.sheet').forEach(sh=>{sh.style.zoom=1;sh.style.zoom=Math.min(1,o.clientWidth/sh.offsetWidth)})}
+onresize=fit;$('title').oninput=()=>run();$('Date').value=new Date().toISOString().slice(0,10);
+$('load').onclick=parse;['pt','pn','pb','lk'].forEach(i=>$(i).onchange=()=>run());$('dxf').onchange=async e=>{if(!e.target.files.length)return;const csv=fromDXF(await Promise.all([...e.target.files].map(f=>f.text())),0),n=(csv.split('\n').length-1)/3;$('msg').textContent=n?`Read ${n} spans. Check the table below against ETABS. ${fromDXF.notes.join('; ')}`:'No beam values recognised in these files.';if(n){$('data').value=csv;parse();run()}};$('go').onclick=run;$('story').onchange=fill;
+$('f').onchange=async e=>{if(e.target.files[0]){$('data').value=await e.target.files[0].text();parse()}};
+parse();run();
+</script></body></html>
